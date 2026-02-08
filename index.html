@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine Quest</title>
+
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: grid;
+            place-items: center;
+            font-family: Arial, sans-serif;
+            background: #0b0b12;
+            color: white;
+        }
+
+        .card {
+            width: min(520px, 92vw);
+            padding: 24px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            text-align: center;
+        }
+
+        .buttons {
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.25);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: grid;
+            place-items: center;
+        }
+
+        .activityList {
+            text-align: left;
+            width: min(320px, 80vw);
+            margin: 0 auto;
+            line-height: 2;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        input[type="checkbox"] {
+            transform: scale(1.2);
+            margin-right: 10px;
+        }
+
+        /* REPLACE your receipt-related CSS with this (and keep your other CSS) */
+        .receipt {
+            margin: 14px auto 0;
+            width: min(460px, 92vw);
+            padding: 16px 14px;
+            border-radius: 12px;
+            background: #ffffff;
+            color: #111;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            text-align: left;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        .rTitle {
+            text-align: center;
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .rMeta {
+            text-align: center;
+            font-size: 12px;
+            opacity: 0.75;
+            margin-bottom: 14px;
+        }
+
+        .rRow {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 2px;
+            font-size: 13px;
+        }
+
+        .rRow span:last-child {
+            text-align: right;
+            max-width: 60%;
+            word-break: break-word;
+        }
+
+        .rDash {
+            border-top: 2px dashed rgba(0, 0, 0, 0.25);
+            margin: 10px 0;
+        }
+
+        .rRow.total {
+            font-weight: 900;
+            font-size: 15px;
+        }
+
+        .rFooter {
+            text-align: center;
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* PIC + YIEEE under receipt */
+        .avatarWrap {
+            display: grid;
+            place-items: center;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .avatar {
+            width: 92px;
+            height: 92px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            background-image: url("me.jpg");
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .yie {
+            margin: 0;
+            text-align: center;
+            font-weight: 900;
+            font-size: 22px;
+            color: rgba(255, 255, 255, 0.92);
+            animation: bounce 0.8s ease infinite alternate;
+        }
+
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-8px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="screen active" id="screen1">
+        <div class="card">
+            <h1>Will you be my Valentine? 💗</h1>
+            <p id="msg">Be honest ha😌</p>
+
+            <div class="buttons">
+                <button id="yesBtn">Yes</button>
+                <button id="noBtn">No</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen2">
+        <div class="card">
+            <h1> Kelan ka free?📅</h1>
+            <p>Select a date</p>
+
+            <input type="date" id="dateInput">
+
+            <div class="buttons">
+                <button id="dateNext">Next</button>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="screen" id="screen3">
+        <div class="card">
+            <h1>Where do we go? 🗺️</h1>
+            <p>choose a place</p>
+
+            <div class="buttons">
+                <button class="placeBtn" data-place="Samgyup Date 🥓">Samgyup Date 🥓</button>
+                <button class="placeBtn" data-place="Cafe Date ☕">Cafe Date ☕</button>
+                <button class="placeBtn" data-place="Picnic Date 🌳">Picnic Date 🌳</button>
+            </div>
+
+            <p id="placePreview">Selected: none</p>
+
+            <div class="buttons">
+                <button id="placeNext">Yes</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="screen" id="screen4">
+        <div class="card">
+            <h1>So, Ano-ano gagawin natin?</h1>
+            <p>Pili ka ng mga gagawin (kahit ilan)</p>
+
+            <div class="activityList">
+                <label><input type="checkbox" class="act" value="Eat 🍽️">Eat 🍽️</label><br>
+                <label><input type="checkbox" class="act" value="Talk & chill 💬"> Talk & chill 💬</label><br>
+                <label><input type="checkbox" class="act" value="Take photos 📸"> Take photos 📸</label><br>
+                <label><input type="checkbox" class="act" value="Exchange gift 🎁">Exchange gift 🎁</label>
+            </div>
+
+            <p id="actPreview">Selected: none</p>
+
+            <div class="buttons">
+                <button id="actNext">Next</button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <div class="screen" id="screen5">
+        <div class="card">
+            <h1>Your Secret Gift Coupon 🎟️</h1>
+            <p>Screenshot or download. Claim date auto-filled 😌</p>
+
+            <canvas id="couponCanvas" width="700" height="380"
+                style="width:100%; max-width:620px; border-radius:16px;"></canvas>
+
+            <div class="buttons">
+                <button id="downloadCoupon">Download</button>
+                <button id="couponNext">Next</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- SCREEN 6 (REPLACE your whole Screen 6 with this) -->
+    <div class="screen" id="screen6">
+        <div class="card">
+            <h1>Receipt 🧾</h1>
+            <p>Screenshot this as proof 😌</p>
+
+            <div class="receipt" id="receiptBox">
+                <div class="rTitle">VALENTINE RECEIPT</div>
+                <div class="rMeta" id="rRef"></div>
+
+                <div class="rRow"><span>Date</span><span id="rDate"></span></div>
+                <div class="rRow"><span>Place</span><span id="rPlace"></span></div>
+                <div class="rRow"><span>Activities</span><span id="rActs"></span></div>
+
+                <div class="rDash"></div>
+
+                <div class="rRow"><span>Subtotal</span><span id="rSub">₱0</span></div>
+                <div class="rRow"><span>Love discount</span><span id="rDisc">-₱0</span></div>
+                <div class="rRow total"><span>Total</span><span id="rTotal">₱0</span></div>
+
+                <div class="rDash"></div>
+
+                <div class="rFooter">THANK YOU. COME AGAIN 💗</div>
+            </div>
+
+            <!-- PIC + YIEEE (UNDER RECEIPT) -->
+            <div class="avatarWrap">
+                <div class="avatar"></div>
+                <p class="yie">yieeee 😝💗</p>
+            </div>
+
+            <div class="buttons">
+                <button id="restartBtn">Restart</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script>
+        const noBtn = document.getElementById("noBtn");
+        const yesBtn = document.getElementById("yesBtn");
+        const msg = document.getElementById("msg");
+
+        const screen1 = document.getElementById("screen1");
+        const screen2 = document.getElementById("screen2");
+        const screen3 = document.getElementById("screen3");
+        const screen4 = document.getElementById("screen4");
+        const screen5 = document.getElementById("screen5");
+        const screen6 = document.getElementById("screen6");
+
+
+        const dateInput = document.getElementById("dateInput");
+        const dateNext = document.getElementById("dateNext");
+
+        const placeBtns = document.querySelectorAll(".placeBtn");
+        const placePreview = document.getElementById("placePreview");
+        const placeNext = document.getElementById("placeNext");
+
+        const actPreview = document.getElementById("actPreview");
+        const actNext = document.getElementById("actNext");
+
+        const couponCanvas = document.getElementById("couponCanvas");
+        const downloadCoupon = document.getElementById("downloadCoupon");
+        const couponNext = document.getElementById("couponNext");
+
+        const rDate = document.getElementById("rDate");
+        const rPlace = document.getElementById("rPlace");
+        const rActs = document.getElementById("rActs");
+        const rSub = document.getElementById("rSub");
+        const rDisc = document.getElementById("rDisc");
+        const rTotal = document.getElementById("rTotal");
+        const rRef = document.getElementById("rRef");
+        const restartBtn = document.getElementById("restartBtn");
+
+
+
+
+        const messages = [
+            "Sure ka ba? 🥺",
+            "Talaga? isipin mo muna 😔",
+            "Last chance na oh 😭",
+            "Sige na please 💔",
+            "Ayaw mo talaga? 😢",
+            "Huhuhu 😞",
+            "Dali na"
+        ];
+
+        let index = 0;
+        let chosenDate = "";
+        let chosenPlace = "";
+        let chosenActs = [];
+
+        noBtn.addEventListener("click", () => {
+            msg.textContent = messages[index];
+            index = (index + 1) % messages.length;
+        });
+
+        yesBtn.addEventListener("click", () => {
+            screen1.classList.remove("active");
+            screen2.classList.add("active");
+        });
+
+        dateNext.addEventListener("click", () => {
+            if (!dateInput.value) {
+                alert("Pumili ka please 😭");
+                return;
+            }
+
+            chosenDate = dateInput.value;
+
+            screen2.classList.remove("active");
+            screen3.classList.add("active");
+        });
+
+        placeBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                chosenPlace = btn.dataset.place;
+
+                if (chosenPlace.includes("Picnic")) {
+                    chosenDate = "2026-02-15";
+                    dateInput.value = chosenDate; // update calendar value too
+                    placePreview.textContent = `Picnic is fixed on ${chosenDate} 🌳`;
+                    return;
+                }
+
+                placePreview.textContent = `So it's a ${chosenPlace} on ${chosenDate}?`;
+            });
+        });
+
+
+        placeNext.addEventListener("click", () => {
+            if (!chosenPlace) {
+                alert("Pumili ka ng place please 😭");
+                return;
+            }
+
+            screen3.classList.remove("active");
+            document.getElementById("screen4").classList.add("active");
+        });
+
+        function updateActPreivew() {
+            if (chosenActs.length === 0) {
+                actPreview.textContent = "Selected: none";
+            } else {
+                actPreview.textContent = `Selected: ${chosenActs.join(", ")}`;
+            }
+        }
+
+        document.querySelectorAll(".act").forEach(cb => {
+            cb.addEventListener("change", () => {
+                chosenActs = Array.from(document.querySelectorAll(".act:checked"))
+                    .map(c => c.value);
+            })
+        })
+
+        actNext.addEventListener("click", () => {
+            if (chosenActs.length === 0) {
+                alert("Pumili ka ng activity please 😭");
+                return;
+            }
+
+            alert(`So it's a date on ${chosenDate} at ${chosenPlace} doing ${chosenActs.join(", ")}? Can you believe it? 😍`);
+        })
+
+        actNext.addEventListener("click", () => {
+            if (chosenActs.length === 0) {
+                alert("Pumili ka kahit isa activity 😭");
+                return;
+            }
+
+            screen4.classList.remove("active");
+            document.getElementById("screen5").classList.add("active");
+
+            drawCoupon();
+        });
+
+        /* MAKE SURE your fillReceipt() matches this part (keep your other JS as-is) */
+        function fillReceipt() {
+            rDate.textContent = chosenDate || "-";
+            rPlace.textContent = chosenPlace || "-";
+            rActs.textContent = (chosenActs && chosenActs.length) ? chosenActs.join(", ") : "-";
+
+            const sub = 200 + (chosenActs.length * 50);
+            const disc = 143;
+            const total = Math.max(0, sub - disc);
+
+            rSub.textContent = "₱" + sub;
+            rDisc.textContent = "- ₱" + disc;
+            rTotal.textContent = "₱" + total;
+
+            const ref = "LOVE-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+            rRef.textContent = "REF " + ref + " • PAID (with feelings)";
+        }
+
+
+        function drawCoupon() {
+            const c = couponCanvas;
+            const ctx = c.getContext("2d");
+
+            // background
+            const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+            g.addColorStop(0, "#ff9fbf");
+            g.addColorStop(1, "#ff4d88");
+            ctx.fillStyle = g;
+            roundRect(ctx, 0, 0, c.width, c.height, 26, true);
+
+            // inner card
+            ctx.fillStyle = "rgba(255,255,255,0.22)";
+            roundRect(ctx, 26, 26, c.width - 52, c.height - 52, 22, true);
+
+            // dotted border
+            ctx.strokeStyle = "rgba(255,255,255,0.75)";
+            ctx.lineWidth = 4;
+            ctx.setLineDash([10, 10]);
+            roundRect(ctx, 40, 40, c.width - 80, c.height - 80, 18, false, true);
+            ctx.setLineDash([]);
+
+            // title
+            ctx.fillStyle = "rgba(255,255,255,0.95)";
+            ctx.font = "900 44px Arial";
+            ctx.fillText("VALENTINE COUPON", 58, 110);
+
+
+            // date
+            const dateText = chosenDate ? chosenDate : "YYYY-MM-DD";
+            ctx.font = "900 34px Arial";
+            ctx.fillStyle = "rgba(255,255,255,0.95)";
+            const label = "CLAIM DATE:";
+            ctx.fillText(label, 60, 220);
+
+            const labelWidth = ctx.measureText(label).width;
+
+            ctx.font = "900 40px Arial";
+            ctx.fillStyle = "rgba(15,10,20,0.8)";
+            ctx.fillText(dateText, 60 + labelWidth + 18, 222);
+
+            // tiny details
+            ctx.font = "700 18px Arial";
+            ctx.fillStyle = "rgba(15,10,20,0.65)";
+            ctx.fillText("Valid only for the chosen date. Non-transferable.", 60, 280);
+
+            // hearts
+            drawHeart(ctx, 600, 95, 16, "rgba(255,255,255,0.85)");
+            drawHeart(ctx, 635, 125, 10, "rgba(255,255,255,0.75)");
+            drawHeart(ctx, 70, 320, 12, "rgba(255,255,255,0.7)");
+        }
+
+        function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+            if (fill) ctx.fill();
+            if (stroke) ctx.stroke();
+        }
+
+        function drawHeart(ctx, x, y, s, color) {
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.bezierCurveTo(x - s, y - s, x - 2 * s, y + s / 3, x, y + 2 * s);
+            ctx.bezierCurveTo(x + 2 * s, y + s / 3, x + s, y - s, x, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+
+        downloadCoupon.addEventListener("click", () => {
+            const link = document.createElement("a");
+            link.download = "valentine-coupon.png";
+            link.href = couponCanvas.toDataURL("image/png");
+            link.click();
+        });
+
+
+        couponNext.addEventListener("click", () => {
+            screen5.classList.remove("active");
+            screen6.classList.add("active");
+            fillReceipt();
+        });
+
+
+    </script>
+
+</body>
+
+</html>
